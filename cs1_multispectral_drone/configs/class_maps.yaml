@@ -1,0 +1,4 @@
+# Class maps: code of a record -> class name. The published records have one code (TREE), so the case study has one
+# class. A run names its map in `class_map`.
+maps:
+  tree_only: {TREE: TREE}

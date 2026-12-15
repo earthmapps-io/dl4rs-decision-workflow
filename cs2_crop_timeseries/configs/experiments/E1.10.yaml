@@ -1,0 +1,11 @@
+# E1.10 (TSViT ablation): space, no attention between dates, on the same 24 dates. The temporal
+# counterpart of E1.7. Differs from E1.4 in one setting: the 24 dates are stacked inside each 2 x 2 px
+# token (StackedTSViT, src/models/tsvit_stacked.py), so time enters only through the token's linear
+# embedding, as when UNet2D stacks dates as channels (E1.2); TSViT's spatial attention is unchanged.
+# E1.4 - E1.10 is what attention over time adds on the same data; E1.8 (one date) asks instead what more
+# than one date adds. Not `temporal_depth: 0`, which would leave TSViT blind to its input.
+run_id: E1.10
+model: tsvit
+stack_dates: true
+args:
+  temporal_length: 24

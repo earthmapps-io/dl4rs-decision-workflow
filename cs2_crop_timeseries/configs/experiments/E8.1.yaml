@@ -1,0 +1,23 @@
+# E8.1 (time-series augmentation): jittering. Differs from E4.2 in one setting: Gaussian noise is
+# added to the bands of every observed date and pixel of the training samples, as sensor and
+# atmospheric-correction noise would (src/data/augmentation.py). Validation and test data are never
+# augmented.
+#   sigma_reflectance   0.01 reflectance (100 DN): an assumed size of Sentinel-2 L2A surface-reflectance
+#                       noise, to be checked against a source before the result is used
+#   dn_per_reflectance  SwissCrop25 stores reflectance x 10000, offset already removed
+# Noisy values below reflectance 0 are set to 0. Fill-value pixels are filled before augmenting (as in
+# every run), so every value jittered is an observation or an interpolation between observations. DN 0 is
+# not no-data: on clear dates it occurs in single bands only (0.5 % of clear pixel-dates, mostly blue),
+# dark surfaces clipped at 0, and is jittered like any value.
+run_id: E8.1
+model: tsvit
+series_augmentation:
+  jitter:
+    sigma_reflectance: 0.01
+    dn_per_reflectance: 10000
+args:
+  temporal_length: 24
+  use_temperature_calendar: true
+  use_temperature_subsampling: true
+  use_gdd_pe: true
+  no_normalize_timestamps: false

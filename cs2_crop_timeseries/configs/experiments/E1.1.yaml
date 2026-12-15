@@ -1,0 +1,8 @@
+# E1.1 (added value of time): a single image. UNet2D given one date (10 input channels): the clearest
+# acquisition of the month chosen in E1.0b on validation scores. Differs from E1.2 in one setting: one
+# date instead of 24.
+run_id: E1.1
+model: unet2d
+month: {selected_by: E1.0b}
+args:
+  temporal_length: 1

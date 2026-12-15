@@ -1,0 +1,12 @@
+# E10.2 (leave one year out): E1.11 on every fold of the split file, as in the SwissCrop25 paper. Each year
+# 2021-2025 is the test year once, the year before it validates (2022 for test 2021: the ROI has no 2020)
+# and the other three train. One run id per fold (E10.2_test_2021 ... E10.2_test_2025), three seeds each.
+# Differs from E1.11 in one setting: the folds. The test_2025 fold has E1.11's settings exactly.
+# Not reselected per fold: the learning rate and weight decay (configs/models/tsvit.yaml) are those chosen
+# on validation 2024 (fold test_2025), reused in every fold.
+run_id: E10.2
+model: tsvit
+folds: [test_2021, test_2022, test_2023, test_2024, test_2025]
+args:
+  temporal_length: 24
+  no_normalize_timestamps: false

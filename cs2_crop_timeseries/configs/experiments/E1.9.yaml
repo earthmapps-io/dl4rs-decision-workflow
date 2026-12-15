@@ -1,0 +1,8 @@
+# E1.9 (TSViT ablation): one date, no spatial context: spectral information only. Differs from E1.8 in
+# one setting (no spatial attention) and from E1.7 in one setting (one date instead of 24).
+run_id: E1.9
+model: tsvit
+month: {selected_by: E1.0b}
+args:
+  temporal_length: 1
+  spatial_depth: 0

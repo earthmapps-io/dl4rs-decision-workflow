@@ -1,0 +1,20 @@
+# The only split of this case study: leave one year out, upstream's protocol on the ROI's five
+# years. For each test year Y: validate on Y-1, train on the remaining three years.
+# Every partition holds all ROI locations (apart from cubes with an incomplete Sentinel-2 series,
+# below); reusing locations across years is deliberate and matches
+# SwissCrop25's purpose: mapping the same landscape again every year.
+# One deviation from upstream: there is no 2020 in the ROI, so the 2021 fold validates on 2022.
+split_id: roi_loyo
+strategy: loyo
+data_slice: roi
+years: [2021, 2022, 2023, 2024, 2025]
+validation: previous_year         # val year = Y-1
+validation_fallback: next_year    # for the first year, which has no previous year
+# Cubes whose Sentinel-2 series ends before this day of their year (MM-DD) are left out of every
+# partition. In the published dataset, 8 adjacent ROI tiles at the south-west edge (rows 36-40,
+# columns 12-14) have a 2025 series that ends on 27 July 2025 (54 acquisitions instead of ~100); their
+# 2021-2024 cubes are complete and are kept. Such a cube has no image from August to December, so a
+# single-date run for those months has nothing to show the model, and its 24-date series would cover
+# January-July only. Every other ROI cube runs from early January to late December. The split file
+# lists the cubes left out.
+min_series_end: "12-01"

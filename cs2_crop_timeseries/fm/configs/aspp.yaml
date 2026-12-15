@@ -1,0 +1,41 @@
+# The ASPP head on frozen AlphaEarth embeddings: the recipe of case study 3.2, the same in every
+# leave-one-year-out fold. Added to configs/base.yaml by scripts/03_training/train.py; it may not repeat
+# a key of base.yaml.
+# Fixed a priori, agreed with case study 2 (2026-12-02): no value is tuned on any year, because under
+# leave one year out every year is the test year of one fold. Optimiser and class weighting are
+# upstream SwissCrop25 TSViT's defaults; the architecture is a design choice; batch size and schedule
+# were never chosen on validation scores. The val year of a fold is only used for early stopping, the
+# learning-rate schedule and the best epoch.
+model: aspp_head
+pretrained:
+  name: AlphaEarth Foundations Satellite Embedding V1 (model 2.1), frozen
+  source: GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL, see data/embeddings/meta.json
+bands: [A00, A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15,
+        A16, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30, A31,
+        A32, A33, A34, A35, A36, A37, A38, A39, A40, A41, A42, A43, A44, A45, A46, A47,
+        A48, A49, A50, A51, A52, A53, A54, A55, A56, A57, A58, A59, A60, A61, A62, A63]
+train_years: null                 # null = all train years of the fold; or a subset of them, e.g. [2023]
+
+# model (src/models.py, ASPPHead); design choices, not tuned
+hidden_dim: 128                   # channels per branch and of the fuse layer (= TSViT's dim, 128)
+dilations: [1, 2, 4, 8]           # rates of the parallel 3 x 3 branches (each sees 2r + 1 pixels): up to
+                                  # 17 x 17 pixels = 170 m, the scale of a parcel and its neighbours
+
+# optimisation: AdamW on whole 128 x 128 tiles (every labelled pixel, no crops, no class cap)
+batch_size: 16                    # tiles per step
+learning_rate: 0.001             # AdamW default = upstream TSViT default (case study 2 uses the same)
+weight_decay: 0.01                # AdamW default = upstream TSViT default
+class_weighting: class_balanced   # loss weights per class (src/training.py, class_weights): class_balanced
+                                  # is the a-priori choice, as case study 2's TSViT; power only for a
+                                  # sensitivity run (--set class_weighting=power), reported as such
+class_balance_beta: 0.99999       # class_balanced: weights of Cui et al. 2019 with upstream's default beta
+class_weight_power: 0.2           # power: weight = (training pixels) ** -power; 0.2 = the single-test-year
+                                  # runs before leave one year out (e.g. 20261127_105928_cs32_v1_aspp_head)
+augment: false                    # random 90/180/270-degree rotation and left-right flip of train tiles
+augment_prob: 0.2                 # chance of each, per tile (only with augment: true)
+
+# schedule: ReduceLROnPlateau and early stopping on the val loss (same class weights as the training loss)
+epochs: 200                       # upper limit; early stopping usually ends a run sooner
+patience: 10                      # stop when the val loss has not improved for this many epochs
+lr_patience: 3                    # multiply the learning rate by lr_factor after this many epochs without
+lr_factor: 0.1                    # improvement (must be smaller than patience)

@@ -1,0 +1,13 @@
+# E4.2, TSViT in thermal time: the 24 dates are chosen on the growing degree days (GDD) instead of the
+# calendar (temperature subsampling, T3S), and each date is encoded by its cumulative GDD instead of its
+# day of year. As upstream does for TSViT, the GDD values are z-scored with the training statistics
+# (configs/data/norm_stats/), so no_normalize_timestamps is switched off. Upstream's "gddsub_gddpe"
+# setting. The reference of the time-series augmentations E8.1-E8.3 (scripts/paired_bootstrap.py).
+run_id: E4.2
+model: tsvit
+args:
+  temporal_length: 24
+  use_temperature_calendar: true
+  use_temperature_subsampling: true
+  use_gdd_pe: true
+  no_normalize_timestamps: false

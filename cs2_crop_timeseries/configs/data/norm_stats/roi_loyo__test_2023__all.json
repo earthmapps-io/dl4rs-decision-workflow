@@ -1,0 +1,84 @@
+{
+ "split_id": "roi_loyo",
+ "fold": "test_2023",
+ "partition": "train",
+ "pixels": "all",
+ "definition": "every date and pixel except the fill value, clouds included (upstream)",
+ "pooling": "exact pooled mean and population std over all selected pixels of all training cubes",
+ "n_cubes": 5035,
+ "years": [
+  2021,
+  2024,
+  2025
+ ],
+ "bands": {
+  "s2_B02": {
+   "mean": 3785.349774079625,
+   "std": 3724.40396536949,
+   "count": 16729058652
+  },
+  "s2_B03": {
+   "mean": 3732.2652617040612,
+   "std": 3443.9628117418915,
+   "count": 16729097827
+  },
+  "s2_B04": {
+   "mean": 3616.776894811323,
+   "std": 3411.4393685437744,
+   "count": 16729089167
+  },
+  "s2_B08": {
+   "mean": 4875.728119341883,
+   "std": 2819.7313284384154,
+   "count": 16729102230
+  },
+  "s2_B05": {
+   "mean": 3979.644469939789,
+   "std": 3368.4005647847653,
+   "count": 16729135383
+  },
+  "s2_B06": {
+   "mean": 4539.673028321502,
+   "std": 2902.727347082536,
+   "count": 16729136640
+  },
+  "s2_B07": {
+   "mean": 4718.546918185696,
+   "std": 2751.012367490991,
+   "count": 16729137100
+  },
+  "s2_B8A": {
+   "mean": 4834.003191620671,
+   "std": 2591.1313980348905,
+   "count": 16760656893
+  },
+  "s2_B11": {
+   "mean": 2724.426760912201,
+   "std": 1666.967567255801,
+   "count": 16729134651
+  },
+  "s2_B12": {
+   "mean": 2190.5272139456847,
+   "std": 1518.4130043923392,
+   "count": 16729134734
+  }
+ },
+ "gdd": {
+  "variable": "CGDD_mean",
+  "mean": 1704.7499526231538,
+  "std": 1341.9524986399333,
+  "count": 1839456
+ },
+ "created": "2026-12-02T18:10:17+00:00",
+ "code_version": {
+  "git_commit": "d99629090ce6cc4970f5d0024e09397d2d13263f",
+  "files": {
+   "src/common.py": "b72abdadd3519ce5c746b6b0774a3f8cf59d25860038fcad89076be9757a9198",
+   "src/data/stats.py": "d9dea06f079d9969de1f041d2b2298195d8bb4fe051c70143af065e60729eb04"
+  }
+ },
+ "inputs": {
+  "configs/splits/generated/roi_loyo.json": "4feaa8d46083ad5b9e359939b6cad7de57c80805c17c1b9059934d9ff7edfa7a",
+  "results/audit/roi_cube_stats.parquet": "b8111787b8000db3b88f59dd85bfaccb58888fff5862c8e70bd3142bd9c9e899"
+ }
+}

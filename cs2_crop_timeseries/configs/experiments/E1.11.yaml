@@ -1,0 +1,10 @@
+# E1.11 (time encoding): E1.4 with the day of year z-scored. Differs from E1.4 in one setting: each date's
+# day of year enters TSViT's time encoding (a linear layer) as (day - 183) / 105.1, upstream's fixed
+# calendar constants, instead of the raw day (1-365). The raw day gives time tokens far larger than the
+# spectral tokens at initialisation; this shows whether that scale matters. Not retuned (E0.2 tuned the
+# learning rate with the raw day): captions say so.
+run_id: E1.11
+model: tsvit
+args:
+  temporal_length: 24
+  no_normalize_timestamps: false

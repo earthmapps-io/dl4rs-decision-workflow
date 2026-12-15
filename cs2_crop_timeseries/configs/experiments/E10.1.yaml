@@ -1,0 +1,12 @@
+# E10.1 (leave one year out): E1.1 on every fold of the split file, as in the SwissCrop25 paper. Each year
+# 2021-2025 is the test year once, the year before it validates (2022 for test 2021: the ROI has no 2020)
+# and the other three train. One run id per fold (E10.1_test_2021 ... E10.1_test_2025), three seeds each.
+# Differs from E1.1 in one setting: the folds. The test_2025 fold has E1.1's settings exactly.
+# Not reselected per fold: the month (E1.0b) and the learning rate and weight decay (configs/models/unet2d.yaml)
+# are those chosen on validation 2024 (fold test_2025), reused in every fold.
+run_id: E10.1
+model: unet2d
+month: {selected_by: E1.0b}
+folds: [test_2021, test_2022, test_2023, test_2024, test_2025]
+args:
+  temporal_length: 1

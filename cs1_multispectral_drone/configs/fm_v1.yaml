@@ -1,0 +1,57 @@
+# Tree-FM: the D-FINE-S detection head of Tree-Task on a frozen DINOv3 ViT-L/16 pretrained on satellite images, RGB
+# input (the paper's settings). scripts/train_fm.py reads this file.
+# Data, split, labels, augmentation, loss, validation and scoring are those of dfine_rgb_v1.yaml. What differs is the
+# backbone with its adapter (src/fm/) and the schedule: batches of 16 tiles, at most 30 epochs, a patience of 5
+# validations and an EMA horizon of 4.4 epochs. No hyperparameter search was run.
+# Paths come from environment variables or the command line (--tiles-root, --data, --results-root).
+version: fm_v1
+tiles_root: ${CS1_TILES_ROOT}                  # the tile build (scripts/prepare_data.py)
+results_root: ${CS1_RESULTS_ROOT:results}
+data_dir: ${CS1_DATA_DIR:}                     # the dataset folder: the maps read the windows that the tile build
+                                              # did not write from its orthomosaics
+seed: 0
+# Keys marked from_build describe the tile build, not the run (see dfine_rgb_v1.yaml).
+split: {strategy: from_build, inner_strategy: from_build, fold: F9, block_m: from_build, gap_m: from_build}
+bands: [Red, Green, Blue]                     # RGB only, native pixels
+tile_size: from_build
+tile_overlap: from_build
+class_map: tree_only                          # one class (configs/class_maps.yaml)
+labels:
+  policy: from_build
+  rgb_invisible: positive                     # trees visible only in the MS image stay reference trees, as in Tree-Task
+model: dfine
+backbone: dinov3_sat_vitl16                   # src/fm/backbones.py CHECKPOINTS (gated on Hugging Face, DINOv3 License);
+                                              # --smoke takes dinov3_web_vits16
+pretrained: true                              # the ViT; D-FINE's encoder and decoder start from COCO, as in Tree-Task
+finetune: frozen                              # frozen (the paper), partial or full
+finetune_last_k: 4                            # partial only: the last k ViT blocks (and the final norm) are trained
+model_size: s                                 # D-FINE-S encoder and decoder
+feature_levels: 4                             # strides 4, 8, 16, 32: one level adapter each, from the stride-16 ViT map
+dontcare_frac: 0.5
+freeze_bn_stats: true
+precision: bf16                               # bf16 autocast for training on CUDA; CPU always fp32; inference fp32
+batch_size: 16
+grad_accum: 1
+num_workers: 4
+learning_rate: 0.0002                         # D-FINE, the adapters and the new class head
+backbone_learning_rate: 0.0001                # the ViT (partial, full); unused when frozen
+weight_decay: 0.0001
+betas: [0.9, 0.999]
+grad_clip: 0.1
+warmup_steps: 500
+epochs: 30                                    # upper limit; early stopping usually ends a run sooner
+max_steps: null                               # a budget in optimiser steps instead; exactly one of the two is set
+ema: {decay: 0.9999, warmups: 1000, horizon_epochs: 4.4}   # horizon_epochs replaces decay and warmups
+empty_ratio: 1.0                              # empty training tiles per pass, relative to tiles with trees
+eval: {dense_epochs: 2, dense_every: 0.25, every: 1}
+min_epochs: 5                                 # no early stopping before
+patience: 5                                   # validations without improvement
+early_stop_metric: ap_loc                     # tile-level AP on the fold's non-overlapping validation tiles
+log_every: 50
+# evaluation: the values of dfine_rgb_v1.yaml, so every model is mapped and scored alike
+score_floor: 0.01
+tile_score: 0.5
+ignore_box_frac: 0.5
+matching: {rule: centre, size: smaller, min_m: 0.25, frac: 0.5, iou: 0.3}
+merge: {method: m5cl, tau: 0.3, box_score_frac: 0.5, edge_sliver_px: 16, edge_touch_px: 2}
+count_unit_m: 25                              # count cells when no map config is given

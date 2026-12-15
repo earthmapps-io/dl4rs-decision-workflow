@@ -1,0 +1,23 @@
+# E8.2 (time-series augmentation): window warping. Differs from E4.2 in one setting: in each
+# training sample, the GDD timestamps of a random window of consecutive observed dates are stretched or
+# compressed, as if the crop developed faster or slower in thermal time during part of the season
+# (src/data/augmentation.py). The observed spectra are not changed or interpolated; the first and last
+# date keep their GDD, and the dates keep their order. Validation and test data are never augmented.
+#   window_dates  6 of the 24 dates: a quarter of the season
+#   max_factor    1.25: the window is stretched by a factor in [0.8, 1.25] (log-uniform), and the rest
+#                 of the season changes by a factor in the same range; a date moves by at most
+#                 (1.25 - 1) x a quarter of the season, ~6 % of its GDD range (~250 GDD of ~4000, about
+#                 two weeks in summer). An assumed range of differences in development between fields
+#                 and years, to be checked against a source.
+run_id: E8.2_ww
+model: tsvit
+series_augmentation:
+  window_warp:
+    window_dates: 6
+    max_factor: 1.25
+args:
+  temporal_length: 24
+  use_temperature_calendar: true
+  use_temperature_subsampling: true
+  use_gdd_pe: true
+  no_normalize_timestamps: false

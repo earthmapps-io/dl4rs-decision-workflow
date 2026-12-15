@@ -1,0 +1,29 @@
+# data, tile builds, run folders and generated outputs stay out of the repository
+data/
+!cs2_crop_timeseries/configs/data/
+!cs2_crop_timeseries/src/data/
+tiles*/
+results*/
+tables/
+figures/
+# crop case: two pixel-count files of the paper's runs are part of the code
+!cs2_crop_timeseries/results/
+cs2_crop_timeseries/results/*
+!cs2_crop_timeseries/results/audit/
+cs2_crop_timeseries/results/audit/*
+!cs2_crop_timeseries/results/audit/roi_label_pixel_counts.parquet
+!cs2_crop_timeseries/results/audit/roi_lnf_pixel_counts.parquet
+*.pt
+*.pth
+*.safetensors
+*.tif
+*.gpkg-journal
+*.aux.xml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/

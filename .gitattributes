@@ -1,0 +1,8 @@
+# Inputs whose SHA-256 is checked (the split files, statistics and run records store the hashes of the files they
+# were made from): git must store and check them out byte for byte, without line-ending conversion.
+cs2_crop_timeseries/configs/data/*_tiles.csv      -text
+cs2_crop_timeseries/configs/data/norm_stats/**    -text
+cs2_crop_timeseries/configs/splits/generated/**   -text
+cs2_crop_timeseries/fm/configs/splits/**          -text
+cs2_crop_timeseries/results/audit/**              -text
+cs1_multispectral_drone/manifests/**              -text

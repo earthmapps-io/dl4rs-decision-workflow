@@ -1,0 +1,7 @@
+# E1.8 (TSViT ablation): spatial context, one date. Differs from E1.4 in one setting: a single date (the
+# clearest acquisition of the month chosen in E1.0b) instead of 24.
+run_id: E1.8
+model: tsvit
+month: {selected_by: E1.0b}
+args:
+  temporal_length: 1

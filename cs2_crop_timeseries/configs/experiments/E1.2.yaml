@@ -1,0 +1,7 @@
+# E1.2 (added value of time): the time series, same network. UNet2D given 24 dates (the clearest
+# acquisition in each of 24 near-equal groups of consecutive acquisitions), stacked as 240 input channels.
+# Differs from E1.1 in one setting: 24 dates instead of one, so E1.2 - E1.1 is the value of the time series.
+run_id: E1.2
+model: unet2d
+args:
+  temporal_length: 24

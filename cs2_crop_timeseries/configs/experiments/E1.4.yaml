@@ -1,0 +1,8 @@
+# E1.4 (added value of time; full model of the TSViT ablation): an attention model of time. TSViT on the
+# same 24 dates as E1.2, attending over time, then over space. Against E1.2 the architecture differs
+# (and its number of epochs, see the model configs), so captions say so. Also E4.0 for TSViT: the GDD
+# reference, with dates chosen by cloud cover and a day-of-year encoding.
+run_id: E1.4_fix
+model: tsvit
+args:
+  temporal_length: 24

@@ -1,0 +1,84 @@
+{
+ "split_id": "roi_loyo",
+ "fold": "test_2025",
+ "partition": "train",
+ "pixels": "all",
+ "definition": "every date and pixel except the fill value, clouds included (upstream)",
+ "pooling": "exact pooled mean and population std over all selected pixels of all training cubes",
+ "n_cubes": 5043,
+ "years": [
+  2021,
+  2022,
+  2023
+ ],
+ "bands": {
+  "s2_B02": {
+   "mean": 3306.601911178265,
+   "std": 3600.728744683593,
+   "count": 14954685771
+  },
+  "s2_B03": {
+   "mean": 3303.4772201436567,
+   "std": 3340.238479816417,
+   "count": 14954798216
+  },
+  "s2_B04": {
+   "mean": 3214.8457297244972,
+   "std": 3299.6354857299552,
+   "count": 14954820470
+  },
+  "s2_B08": {
+   "mean": 4507.422137062746,
+   "std": 2798.9916581837188,
+   "count": 14954836737
+  },
+  "s2_B05": {
+   "mean": 3572.0012922829114,
+   "std": 3272.3626539407396,
+   "count": 14954868495
+  },
+  "s2_B06": {
+   "mean": 4157.93701154896,
+   "std": 2859.3236846992572,
+   "count": 14954868495
+  },
+  "s2_B07": {
+   "mean": 4357.779278774519,
+   "std": 2729.300715249137,
+   "count": 14954868499
+  },
+  "s2_B8A": {
+   "mean": 4513.420633129835,
+   "std": 2558.506525753592,
+   "count": 14954868499
+  },
+  "s2_B11": {
+   "mean": 2539.5791073904516,
+   "std": 1639.6118593911212,
+   "count": 14954868499
+  },
+  "s2_B12": {
+   "mean": 2022.6242113787644,
+   "std": 1494.097342220058,
+   "count": 14954868499
+  }
+ },
+ "gdd": {
+  "variable": "CGDD_mean",
+  "mean": 1708.6520462828892,
+  "std": 1391.5777369287157,
+  "count": 1840695
+ },
+ "created": "2026-11-04T08:18:33+00:00",
+ "code_version": {
+  "git_commit": null,
+  "files": {
+   "src/common.py": "e045f6549ff744f5c70d0ba0b6ae870dcae881803625c18cc99b97766e6d36f8",
+   "src/data/stats.py": "dbc11890b12e73533eb9a5260ff1fe13b41a3fd0356115c2c34172e42477f489"
+  }
+ },
+ "inputs": {
+  "configs/splits/generated/roi_loyo.json": "4feaa8d46083ad5b9e359939b6cad7de57c80805c17c1b9059934d9ff7edfa7a",
+  "results/audit/roi_cube_stats.parquet": "b8111787b8000db3b88f59dd85bfaccb58888fff5862c8e70bd3142bd9c9e899"
+ }
+}

@@ -1,0 +1,7 @@
+# E1.7 (TSViT ablation): time, no spatial context. Differs from E1.4 in one setting: TSViT's spatial
+# attention is removed, so every 2 x 2 px token is classified from its own time series.
+run_id: E1.7
+model: tsvit
+args:
+  temporal_length: 24
+  spatial_depth: 0

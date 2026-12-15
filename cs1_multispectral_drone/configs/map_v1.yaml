@@ -1,0 +1,17 @@
+# Map-level evaluation (sliced inference over the orthomosaic, merged to one detection per tree):
+# src/detection/map_eval.py, slicing.py, merge.py, map_product.py. Read by
+#   scripts/train.py, scripts/train_fm.py and scripts/evaluate.py --split val    (validation map, threshold)
+#   scripts/evaluate.py --run <run> --map-config configs/map_v1.yaml             (held-out map, once)
+# and copied into the run's outputs (map_config_<split>.json; its hash in threshold.json). evaluate.py refuses a map
+# config that differs from the one the validation map was made with. Every key is required; there are no defaults.
+version: map_v1
+extent: {buffer_m: 10}               # windows: the build's 50 % lattice (offsets k x T/2 from the raster origin) within
+                                     # the scoring region grown by 10 m (mitre). Every crown centred in the region is
+                                     # inside the windows' union, and every window that sees part of it is merged
+edge: {sliver_px: 16, touch_px: 2}   # a box narrower than 16 px that reaches within 2 px of the window edge is a
+                                     # sliver: kept in the raw detections (flag `sliver`), dropped by the merge
+core_delta_m: 0.25                   # the window core (flag `in_core`): the central T/2 x T/2 square, widened by the
+                                     # matching rule's minimum tolerance, so a crown on a core boundary is never lost
+count_cell_m: 25                     # count units: 25 m cells (grid origin per area: cell_origin of the tile build),
+                                     # for validation and held-out maps alike; also the units of the bootstrap
+merge: {method: m5cl, tau: 0.3, box_score_frac: 0.5}

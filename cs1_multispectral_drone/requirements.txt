@@ -1,0 +1,19 @@
+# Tree case study. Python 3.11. Install PyTorch (torch and torchvision) for your CUDA version first (https://pytorch.org).
+# Versions of the paper's runs: torch 2.11.0 (Tree-Task) and 2.7.1 (Tree-FM) with CUDA 12.8, transformers 4.56.2,
+# numpy 2.4, pandas 3.0, scipy 1.17, rasterio 1.4, shapely 2.0.
+torch>=2.7
+torchvision                 # the DINOv3 image processor of Tree-FM needs it
+transformers==4.56.2        # required: the D-FINE loss in src/detection/dfine.py is written against this version
+huggingface_hub
+safetensors
+numpy
+pandas
+scipy
+pyarrow
+rasterio
+affine
+shapely>=2.0
+geopandas>=1.0
+PyYAML
+tqdm
+matplotlib

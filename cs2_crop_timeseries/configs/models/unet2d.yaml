@@ -1,0 +1,24 @@
+# UNet2D (src/models/unet2d.py): a 2D U-Net after Rustowicz et al. (2019). It sees one date, or several
+# dates stacked as input channels; how many is set by temporal_length in the experiment (1 or 24).
+# It is trained by upstream's U-TAE training loop (train_utae.py): upstream's loss, class weights, output
+# bias initialisation and learning-rate schedule.
+#
+# Shared keys (model, epochs, batch_size, learning_rate) are mapped to upstream's arguments by
+# src/training.py; `architecture` holds the settings of our own model; `args` are further arguments of
+# upstream's train_utae.py, written without the leading "--" (true = flag set).
+model: unet2d
+script: train_utae.py
+architecture:
+  feats: 16                      # as Rustowicz et al.; 1.86 M parameters (1 date), 1.99 M (24 dates)
+epochs: 50                       # at most; early stopping (configs/base.yaml) usually ends training sooner
+batch_size: 16                   # tiles per GPU step; 4 accumulation steps make upstream's 64 per optimiser step
+learning_rate: 0.001             # peak of upstream's warm-up and cosine schedule
+args:
+  weight_decay: 0.05             # AdamW
+  accumulate_steps: 4
+  bias_initialization: true
+  no_normalize_timestamps: true
+  w_ce: 1.0
+  use_class_balance_loss: true
+  val_every: 1
+  num_workers: 6                 # hardware only (upstream: 12)

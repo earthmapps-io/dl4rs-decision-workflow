@@ -1,0 +1,58 @@
+# Crop-Task: shared settings of every run (paths, split, seeds, bands, tile size, labels, early stopping).
+# The model recipe is in configs/models/, the runs in configs/experiments/ (E10.2: TSViT, E10.1: U-Net).
+# Paths are relative to this folder (cs2_crop_timeseries/) unless an environment variable gives them:
+#   CS2_DATA_DIR  the SwissCrop25 download (scripts/download_data.py)
+#   CS2_ROI_DIR   the compact copy of the region that training reads (scripts/prepare_data.py roi-copy)
+paths:
+  dataset: ${CS2_DATA_DIR:data/swisscrop25}
+  roi_data: ${CS2_ROI_DIR:data/roi}
+  class_sheet: ${CS2_DATA_DIR:data/swisscrop25}/metadata/crop_classes.csv
+  tiles_metadata: ${CS2_DATA_DIR:data/swisscrop25}/metadata/tiles.parquet
+  upstream: SwissCrop25-main            # the SwissCrop25 training code, reused unmodified
+  runs: results
+  audit: results/audit
+  splits: configs/splits/generated
+  norm_stats: configs/data/norm_stats
+  cube_stats: results/audit/roi_cube_stats.parquet
+  pixel_counts: results/audit/roi_lnf_pixel_counts.parquet
+
+# Leave one year out (configs/splits/roi_loyo.yaml): one fold per test year, validated on the year before.
+split: held_out_date
+split_id: roi_loyo
+fold: test_2025                         # the fold of runs that name none (E1.0b: the month is chosen on 2024)
+seed: [7777, 7778, 7779]
+
+bands: [s2_B02, s2_B03, s2_B04, s2_B08, s2_B05, s2_B06, s2_B07, s2_B8A, s2_B11, s2_B12]
+tile_size: 128                          # pixels of 10 m, the SwissCrop25 cube grid
+tile_overlap: 0
+pretrained: null                        # trained from scratch
+date_groups: whole_year                 # every acquisition of the year
+series_augmentation: null               # no time-series augmentation in the reported runs
+cloud_masking: null                     # cloudy pixels as recorded, as upstream
+
+labels:
+  columns: [Crop_Label_lv2]             # column of crop_classes.csv
+  num_classes: 22                       # class ids 0..21 (0 = background)
+  ignore_index: 0                       # background is not trained or scored
+  excluded_classes: [Rice]              # too few pixels: counted as background
+
+early_stopping:
+  patience: 10                          # epochs without improvement of every monitored score
+  monitor:
+    - {score: val_loss, better: lower, min_change: 0.001}
+    - {score: val_IoU, better: higher, min_change: 0.1}
+    - {score: val_f1_macro, better: higher, min_change: 0.1}
+
+taxonomy_levels:                        # level -> column of crop_classes.csv
+  lv1: Crop_Label_lv1
+  lv2: Crop_Label_lv2
+  lv3: Crop_Label_lv3
+  leaf: Crop_Label
+
+grid:
+  crs: EPSG:32632                       # UTM zone 32N
+  tile_size_m: 1280
+
+smoke:                                  # scripts/train.py --smoke: a quick check of the pipeline, not a result
+  epochs: 1
+  cubes: {train: 4, val: 2, test: 2}

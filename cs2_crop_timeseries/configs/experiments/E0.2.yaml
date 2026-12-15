@@ -1,0 +1,14 @@
+# E0.2 (tuning, TSViT): the learning rate and weight decay of TSViT, chosen on validation (2024) before any
+# comparison. TSViT on 24 dates, as in E1.4; one seed. Every grid point is its own run id
+# (E0.2_lr0.0003_wd0.01, ...). The best point is judged on the scores early stopping monitors (validation
+# loss, mIoU and macro F1 at the tested epoch, lowest mean rank) and is used by every TSViT run (E1.4,
+# E1.7-E1.9, E4.x), without retuning for the ablation. Test scores are never used for the choice. Same grid
+# and budget as E0.1 (UNet2D).
+run_id: E0.2
+model: tsvit
+seed: [7777]
+grid:
+  learning_rate: [0.0003, 0.001, 0.003]
+  weight_decay: [0.01, 0.05]
+args:
+  temporal_length: 24

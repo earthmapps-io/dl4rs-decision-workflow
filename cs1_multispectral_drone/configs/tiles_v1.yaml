@@ -1,0 +1,30 @@
+# tiles_v1: native-resolution tiles of the four areas, their labels and the leave-one-area-out folds.
+# Read by scripts/prepare_data.py; the build copies it to <build>/config_used.yaml.
+version: tiles_v1
+seed: 20261108
+data_dir: ${CS1_DATA_DIR:}                     # the dataset folder (scripts/download_data.py), or --data
+aois: [aoi7, aoi8, aoi9, aoi10]
+bands:
+  rgb: [Red, Green, Blue, Alpha]
+  ms: [Green, Red, RedEdge, NIR, Alpha]
+tile_size: {aoi7: 768, aoi8: 768, aoi9: 768, aoi10: 544}     # native RGB px (4.90 / 5.18 / 5.10 / 5.04 m)
+ms_canvas: {aoi7: 480, aoi8: 480, aoi9: 480, aoi10: 352}     # MS covering window padded (in the loader) to this size
+write_view: view_overlap50                                   # contains view_overlap0 (every 2nd tile per axis)
+split:
+  strategy: held_out_region            # outer folds F7..F10 (one area held out)
+  inner_strategy: spatial_block        # fixed 75 m validation blocks (manifests/val_blocks.csv), 10 m gap
+  val_block_m: 75
+  gap_m: 10
+  min_survey_fraction_train: 0.30
+labels:
+  policy: P1                           # reference: visible in the RGB or the MS image; everything else is ignore
+# Crowns cut by a tile edge keep their label in that tile if at least half of the crown area is inside it or the part
+# inside has an equivalent diameter of at least 0.5 m (manifests/tile_labels.parquet, src/tiling/tile_labels.py).
+# Count cells of the map evaluation (configs/map_v1.yaml, 25 m): where the cell grid of the paper lies in the local
+# coordinates of each area (x and y of one cell corner, metres). The paired bootstrap resamples these cells, or
+# squares of 2 x 2 and 4 x 4 of them counted from this corner.
+cell_origin:
+  aoi7: [21.903251207259018, 86.64412900991738]
+  aoi8: [83.187635203416, 5.096839033067226]
+  aoi9: [34.352483799972106, 62.32104039983824]
+  aoi10: [72.55980976001592, 53.32244192017242]

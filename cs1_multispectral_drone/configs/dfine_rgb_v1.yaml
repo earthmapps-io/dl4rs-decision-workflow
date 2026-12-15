@@ -1,0 +1,70 @@
+# Tree-Task, RGB input: D-FINE-S on the RGB tiles (the paper's settings). scripts/train.py reads this file by default.
+# The three inputs (this file, dfine_ms_v1.yaml, dfine_fusion_v1.yaml) share every setting below `model` and differ
+# only in `bands` and the sections that follow from it.
+# Settings that differ from the published D-FINE recipe: cosine decay over the budget, frozen batch-norm statistics, an
+# EMA horizon in epochs, bf16 autocast in training (the published code uses fp16), and flips / 90° rotations as the
+# only augmentation. No hyperparameter search was run.
+# D-FINE-L (reported as an additional experiment) is this file with
+#   --set model_size=l --set learning_rate=0.00025 --set backbone_learning_rate=0.0000125 --set weight_decay=0.000125
+# Paths come from environment variables or the command line (--tiles-root, --data, --results-root).
+version: dfine_rgb_v1
+tiles_root: ${CS1_TILES_ROOT}                  # the tile build (scripts/prepare_data.py)
+results_root: ${CS1_RESULTS_ROOT:results}
+data_dir: ${CS1_DATA_DIR:}                     # the dataset folder: the maps read the windows that the tile build
+                                              # did not write from its orthomosaics
+seed: 0
+# Keys marked from_build describe the tile build, not the run: train.py fills them from the build's config_used.yaml
+# and refuses any other value (768 px tiles, 544 px in aoi10; 50 % overlap; 75 m validation blocks; 10 m gap).
+split: {strategy: from_build, inner_strategy: from_build, fold: F9, block_m: from_build, gap_m: from_build}
+bands: [Red, Green, Blue]                     # names and order of the tile files
+tile_size: from_build                         # native pixels (about 5 m), never resized
+tile_overlap: from_build
+class_map: tree_only                          # one class (configs/class_maps.yaml)
+labels:
+  policy: from_build
+  rgb_invisible: positive                     # trees visible only in the MS image stay reference trees for every
+                                              # input (the common target)
+model: dfine                                  # the only detector implemented; any other value is refused
+model_size: s                                 # D-FINE-S
+feature_levels: 4                             # strides 4, 8, 16, 32. 3 = the published model (8 to 32). The COCO
+                                              # weights are kept at their levels; the new stride-4 parts are listed
+                                              # in config.json (loading_report.stride4)
+pretrained: coco                              # ustc-community/dfine-small-coco at its pinned revision
+                                              # (CHECKPOINTS in src/detection/dfine.py); the only value accepted
+checkpoint_revision: null                     # null = the pinned revision
+dontcare_frac: 0.5                            # unmatched query at least 50 % on don't-care pixels: no background loss
+freeze_bn_stats: true                         # a batch holds one tile size, so aoi10 never shares a batch with the
+                                              # other areas
+precision: bf16                               # bf16 autocast for training on CUDA; CPU always fp32; inference fp32
+batch_size: 32
+grad_accum: 1
+num_workers: 8
+learning_rate: 0.0002                         # published D-FINE-S values (head, backbone, weight decay)
+backbone_learning_rate: 0.0001
+weight_decay: 0.0001
+betas: [0.9, 0.999]
+grad_clip: 0.1
+warmup_steps: 500
+epochs: 200                                   # the budget: an upper limit, the same number of passes in every fold.
+                                              # One epoch = one pass of the training sampler (219 to 284 steps,
+                                              # depending on the fold). Early stopping usually ends a run sooner
+max_steps: null                               # a budget in optimiser steps instead; exactly one of the two is set
+ema: {decay: 0.9999, warmups: 1000, horizon_epochs: 5}   # an average over 5 epochs: horizon_epochs replaces decay and
+                                              # warmups (decay 1 - 1/H, H/10 warm-up updates, H in steps)
+empty_ratio: 1.0                              # empty training tiles per pass, relative to tiles with trees
+eval: {dense_epochs: 2, dense_every: 0.25, every: 1}   # validation schedule in epochs: every 0.25 epoch for the
+                                              # first 2 epochs, then every epoch, and at the end
+min_epochs: 5                                 # no early stopping before
+patience: 10                                  # validations without improvement; null = never stop early
+early_stop_metric: ap_loc                     # tile-level AP on the fold's non-overlapping validation tiles
+train_probe_tiles: 300                        # non-overlapping training tiles scored like validation
+log_every: 50                                 # train_log.csv rows: means over the last 50 steps
+score_floor: 0.01                             # keep low scores for AP and the threshold choice
+tile_score: 0.5                               # tile-level P / R / F1 shown during training
+ignore_box_frac: 0.5                          # unmatched prediction at least 50 % in an ignore region: neither TP nor FP
+matching: {rule: centre, size: smaller, min_m: 0.25, frac: 0.5, iou: 0.3}
+# Matching: the centres of prediction and tree lie within max(0.25 m, 0.5 x the size of the smaller of the two boxes).
+# The other rule (box IoU of at least 0.3) is scored from the same predictions and written next to it.
+merge: {method: m5cl, tau: 0.3, box_score_frac: 0.5, edge_sliver_px: 16, edge_touch_px: 2}
+# box_score_frac: the box of a merged tree is the union of its members that score at least this share of the best one.
+count_unit_m: 25                              # count cells when no map config is given

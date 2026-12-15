@@ -1,0 +1,9 @@
+# ROI data slice: one 52.48 x 52.48 km block, 2021-2025.
+slice: roi
+geometry: CH_ROI.parquet
+# A tile belongs to the ROI when its footprint lies fully inside the polygon. Tiles that only
+# touch the boundary are excluded.
+membership: within
+years: [2021, 2022, 2023, 2024, 2025]
+require_label_tile: true
+output: configs/data/roi_tiles.csv

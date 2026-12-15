@@ -1,0 +1,21 @@
+# E8.3 (time-series augmentation): jittering and window warping together. Completes the 2 x 2 design
+# E4.2 (neither), E8.1 (jittering), E8.2 (window warping), E8.3 (both). Differs from E8.1 in one
+# setting (window warping added) and from E8.2 in one setting (jittering added), with exactly their sizes:
+# see configs/experiments/E8.1.yaml and E8.2.yaml and src/data/augmentation.py. Jittering changes only the
+# bands and window warping only the GDD timestamps, so the order in which they are applied does not matter.
+# Validation and test data are never augmented.
+run_id: E8.3
+model: tsvit
+series_augmentation:
+  jitter:
+    sigma_reflectance: 0.01
+    dn_per_reflectance: 10000
+  window_warp:
+    window_dates: 6
+    max_factor: 1.25
+args:
+  temporal_length: 24
+  use_temperature_calendar: true
+  use_temperature_subsampling: true
+  use_gdd_pe: true
+  no_normalize_timestamps: false

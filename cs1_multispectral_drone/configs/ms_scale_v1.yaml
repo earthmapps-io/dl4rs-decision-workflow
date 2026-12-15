@@ -1,0 +1,7 @@
+# One factor per multispectral band and area. The stored multispectral values of an area listed here are multiplied
+# by its factors when a tile is read (src/detection/samples.py); areas not listed are read as stored. The factors are
+# recorded in the config of every run that reads the multispectral image (`ms.factors`).
+bands: [Green, Red, RedEdge, NIR]
+areas:
+  aoi7: {scale: [0.343, 0.8005, 0.5472, 0.7355]}
+  aoi8: {scale: [0.3705, 0.7943, 0.5375, 0.7713]}

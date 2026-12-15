@@ -1,0 +1,11 @@
+# E1.0b (added value of time): which month gives the best single date? The E1.1 model (UNet2D, one
+# date) is trained once per calendar month on the clearest acquisition of that month. The month with the
+# best validation mIoU (2024, mean over the seeds) is the date of the single-date runs E1.1, E1.8 and
+# E1.9; test scores are never used for the choice.
+# Each month is its own run id: E1.0b_m01 ... E1.0b_m12.
+run_id: E1.0b
+model: unet2d
+seed: [7777]
+months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+args:
+  temporal_length: 1

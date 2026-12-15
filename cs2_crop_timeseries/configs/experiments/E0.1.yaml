@@ -1,0 +1,17 @@
+# E0.1 (tuning, UNet2D): the learning rate and weight decay of UNet2D, chosen on validation (2024) before
+# any comparison. UNet2D on a single date, as in E1.1, with the month fixed to July: the single-date runs
+# (E1.0b, E1.1) are most of UNet2D's runs, and their month cannot come from E1.0b, which itself needs the
+# tuned values. July is fixed before any result is seen. One seed. Every grid point is its own run id
+# (E0.1_lr0.0003_wd0.01, ...). The best point is judged on the scores early stopping monitors (validation
+# loss, mIoU and macro F1 at the tested epoch, lowest mean rank) and is used by every UNet2D run (E1.0b,
+# E1.1, E1.2: also the 24-date run, which is not retuned). Test scores are never used for the choice.
+# E0.2 tunes TSViT with the same grid and budget.
+run_id: E0.1
+model: unet2d
+seed: [7777]
+month: 7
+grid:
+  learning_rate: [0.0003, 0.001, 0.003]
+  weight_decay: [0.01, 0.05]
+args:
+  temporal_length: 1
